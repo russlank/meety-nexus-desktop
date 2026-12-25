@@ -22,6 +22,9 @@ import {
   type Kind,
 } from './gateway/routes.js';
 
+/** The server's replacement of the token, which only the main process sees. */
+const tokenHeader = 'nexus-token';
+
 export { readLimited } from './gateway/bodies.js';
 
 /** The window reaches the Client API of the selected server only through here, at
@@ -264,6 +267,10 @@ export class Gateway {
         await upstream.body?.cancel().catch(() => undefined);
         return problem(503, 'session-changed');
       }
+      const renewed = upstream.headers.get(tokenHeader);
+      if (renewed !== null && token !== null && !anybody) {
+        await this.#profile.renewed(token, renewed);
+      }
       if (upstream.status === 410) {
         // Most likely `client-too-old`: the server is newer than this program. It is asked again.
         this.#tooOld();
@@ -339,6 +346,8 @@ export class Gateway {
         credentials: 'omit',
         cache: 'no-store',
       });
+      const renewed = answer.headers.get(tokenHeader);
+      if (renewed !== null) await this.#profile.renewed(token, renewed);
       const type = answer.headers.get('content-type')?.toLowerCase() ?? '';
       if (!answer.ok || !pictureTypes.includes(type)) {
         await answer.body?.cancel().catch(() => undefined);

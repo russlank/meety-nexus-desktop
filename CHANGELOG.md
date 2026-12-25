@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Signed tokens of Meety Nexus 0.6: a token that the server replaces (header `Nexus-Token`) is kept in place of the old
+  one, encrypted as before, without signing out or cancelling requests on their way; the window never sees it.
+
 ## [0.2.1] - 2026-12-25
 
 Made for Meety Nexus 0.5.1 and Meety 0.5.1, with the communication client of Nexus 0.5.1. It needs a server of 0.5 or

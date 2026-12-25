@@ -326,6 +326,30 @@ describe('the gateway', () => {
     expect((await response.json()).type).toBe('urn:meety-nexus:unreachable');
   });
 
+  it('keeps a token that the server replaced, without ending the sign-in, and never shows it', async () => {
+    await profile.signedIn(token);
+    const life = profile.lifetime;
+    const replacement = 'r'.repeat(64);
+    answer = () => json({ ok: true }, 200, { 'Nexus-Token': replacement });
+    const gate = gateway();
+    const response = await gate.handle(new Request(`${app}/me`));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Nexus-Token')).toBeNull();
+    expect(profile.token).toBe(replacement);
+    expect(life.aborted).toBe(false);
+    answer = () => json({ ok: true });
+    await gate.handle(new Request(`${app}/me`));
+    expect(header(sent[1] as Sent, 'Authorization')).toBe(`Bearer ${replacement}`);
+  });
+
+  it('takes no replacement for a token that is not the one signed in any more', async () => {
+    await profile.signedIn(token);
+    await profile.renewed('x'.repeat(40), 'r'.repeat(64));
+    expect(profile.token).toBe(token);
+    await profile.renewed(token, 'not a token!');
+    expect(profile.token).toBe(token);
+  });
+
   it('forgets the token when the server no longer knows the device', async () => {
     await profile.signedIn(token);
     answer = () => json({ type: 'urn:meety-nexus:sign-in-required' }, 401);

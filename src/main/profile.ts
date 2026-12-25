@@ -111,6 +111,17 @@ export class Profile {
     await this.#save();
   }
 
+  /** The server replaced the token (header `Nexus-Token`), for example after a new key. Unlike a sign-in it
+   * ends no lifetime: requests on their way with the old token still work. Only for the token that was sent,
+   * so a sign-out in between stays one. */
+  async renewed(sent: string, token: string) {
+    if (this.#token !== sent || token === sent || !tokenPattern.test(token)) {
+      return;
+    }
+    this.#token = token;
+    await this.#save();
+  }
+
   /** Signed out, or the server no longer knows this device. The server stays selected. In memory
    * the token is gone at once, even if the file cannot be written. */
   async forgetToken() {
