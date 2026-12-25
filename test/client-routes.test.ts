@@ -94,6 +94,19 @@ const requests: Record<
   deleteConversation: (api) => api.deleteConversation(id),
   clearConversation: (api) => api.clearConversation(id, 3),
   markRead: (api) => api.markRead(id, 3),
+  setNotify: (api) => api.setNotify(id, 'mentions'),
+  findChannels: (api) =>
+    Promise.all([api.findChannels(''), api.findChannels('ops & dev', 'next-page')]),
+  createChannel: (api) => api.createChannel('ops', 'public', 'Alerts'),
+  joinChannel: (api) => api.joinChannel(id),
+  archiveChannel: (api) => api.archiveChannel(id, true),
+  webhooks: (api) => api.webhooks(id),
+  createWebhook: (api) => api.createWebhook(id, 'Monitor'),
+  removeWebhook: (api) => api.removeWebhook(id, id),
+  startHuddle: (api) => api.startHuddle(id),
+  joinHuddle: (api) => api.joinHuddle(id),
+  joinHuddleElsewhere: (api) => api.joinHuddleElsewhere(id),
+  endHuddle: (api) => api.endHuddle(id),
 };
 
 const vault: Vault = {

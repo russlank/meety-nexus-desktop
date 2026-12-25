@@ -29,8 +29,8 @@ settings as its web client, plus what a desktop program can do. The meetings the
 - **Sign in with a code** from your Nexus server, or by e-mail if it allows that; the sign-in stays in
   the system's store for secrets, never in the window.
 - **Calls ring here** even when the window is closed to the tray, with a system notification.
-- **Meetings open by themselves** after you call or accept on this device: in the browser or, if you
-  choose so in the settings, in a window of their own. A new meeting without a call opens when you
+- **Meetings open by themselves** after you call, accept or join a **huddle** of a group or channel on this
+  device: in the browser or, if you choose so in the settings, in a window of their own. A new meeting without a call opens when you
   press **Open**.
 - **Invitation links** `meety-nexus-desktop://join?url=…` fill in the server and code.
 - **Start at login**, close to the tray, diagnostics to copy (without codes or links), and a notice

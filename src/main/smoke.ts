@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 import type { BrowserWindow } from 'electron';
 import { channels } from '../shared/bridge.js';
-import { isMeetingLink } from './meetings.js';
+import { isMeetingLink, type MeetingOf } from './meetings.js';
 import type { MeetingWindow } from './meeting-window.js';
 import type { ScreenPicker } from './screen-picker.js';
 import { releasePage } from './updates.js';
@@ -398,10 +398,10 @@ async function updateCheck(window: BrowserWindow, fixture: SmokeFixture) {
 }
 
 /** A call for the meeting window; the window is chosen by it, not by the link. */
-const smokeCall = '00000000-0000-4000-8000-000000000001';
+const smokeCall: MeetingOf = { call: '00000000-0000-4000-8000-000000000001' };
 
 interface MeetingParts {
-  openMeeting: (link: string, call: string | null) => void;
+  openMeeting: (link: string, of: MeetingOf | null) => void;
   meetingWindow: MeetingWindow;
   picker: ScreenPicker;
 }

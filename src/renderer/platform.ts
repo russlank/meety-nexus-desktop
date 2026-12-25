@@ -34,6 +34,12 @@ export function desktopPlatform(bridge: DesktopBridge, deviceName: string) {
       bridge.expectMeeting();
       return () => bridge.cancelMeeting();
     },
+    // The same for a huddle: this window asks for its link, the main process opens the meeting from the answer.
+    openHuddlePage: () => {
+      bridge.expectMeeting();
+      return () => bridge.cancelMeeting();
+    },
+    joinsHuddlesHere: true,
     onCode: (listener) => {
       codeListeners.add(listener);
       if (offered) listener(offered);

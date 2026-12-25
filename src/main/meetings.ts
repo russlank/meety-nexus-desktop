@@ -19,11 +19,20 @@ export function isMeetingLink(value: unknown): value is string {
   }
 }
 
+/** Whose meeting it is: of a call, or of the huddle of a group or channel. */
+export type MeetingOf = { call: string } | { huddle: string };
+
+/** Whether both name the same meeting. */
+export const sameMeeting = (a: MeetingOf | null, b: MeetingOf | null) =>
+  a !== null &&
+  b !== null &&
+  ('call' in a ? 'call' in b && a.call === b.call : 'huddle' in b && a.huddle === b.huddle);
+
 interface Known {
   link: string;
   lifetime: AbortSignal;
-  /** The call whose meeting it is; `null` for a meeting without a call. */
-  call: string | null;
+  /** `null` for a meeting that the user created. */
+  of: MeetingOf | null;
 }
 
 /** What Meety's page does when the person leaves: the program's own window closes; a tab of the
@@ -39,13 +48,14 @@ export interface MeetingFollowers {
 }
 
 export class Meetings {
-  readonly #open: (link: string, call: string | null) => void;
+  readonly #open: (link: string, of: MeetingOf | null) => void;
   readonly #keepOnly: (call: string | null) => void;
   readonly #departure: () => Departure;
   readonly #now: () => number;
   readonly #waiting: number;
-  /** Only the latest of each: a user has one call at a time, and sees one new meeting. */
+  /** Only the latest of each: a user has one call at a time, joins one huddle at a time, and sees one new meeting. */
   #ofCall: Known | null = null;
+  #ofHuddle: Known | null = null;
   #created: Known | null = null;
   #expectedUntil = 0;
   /** What the server last said about the ready call, within one sign-in (its lifetime): answers come back out of
@@ -55,7 +65,7 @@ export class Meetings {
 
   /** @param waiting Milliseconds after a call or an accept in which the meeting opens by itself. */
   constructor(
-    open: (link: string, call: string | null) => void,
+    open: (link: string, of: MeetingOf | null) => void,
     now = () => Date.now(),
     waiting = 180_000,
     { keepOnly = () => undefined, departure = () => 'close' }: MeetingFollowers = {},
@@ -80,7 +90,9 @@ export class Meetings {
     if (revision < said.revision) return;
     said.revision = revision;
     said.ready = call;
-    if (this.#ofCall !== null && this.#ofCall.call !== call) this.#ofCall = null;
+    if (this.#ofCall !== null && !sameMeeting(this.#ofCall.of, call === null ? null : { call })) {
+      this.#ofCall = null;
+    }
     this.#keepOnly(call);
   }
 
@@ -91,8 +103,8 @@ export class Meetings {
     return this.#said;
   }
 
-  /** The person has just called or accepted on this device: the meeting opens as soon as its link
-   * is known. Without this, for example after a restart during a call, it opens only on request. */
+  /** The person has just called, accepted, started or joined a huddle on this device: the meeting opens as soon as
+   * its link is known. Without this, for example after a restart during a call, it opens only on request. */
   expect() {
     this.#expectedUntil = this.#now() + this.#waiting;
   }
@@ -101,21 +113,26 @@ export class Meetings {
     this.#expectedUntil = 0;
   }
 
-  /** The server has answered a request to join `call` with this link. It is known until the
-   * next one, until the call is no longer the ready one, or until `lifetime` ends. */
-  learned(link: unknown, lifetime: AbortSignal, call: string) {
+  /** The server has answered a request to join a call or a huddle with this link. A call's is known until the next
+   * one, until the call is no longer the ready one, or until `lifetime` ends; a huddle's until the next one or the end
+   * of `lifetime`: when the huddle ends, Meety ends its meeting. */
+  learned(link: unknown, lifetime: AbortSignal, of: MeetingOf) {
     if (!isMeetingLink(link) || lifetime.aborted) {
       return;
     }
-    // A late answer for a call that is no longer the ready one: its meeting is over for this program.
-    const { ready } = this.#saidIn(lifetime);
-    if (ready !== undefined && ready !== call) {
-      return;
+    if ('call' in of) {
+      // A late answer for a call that is no longer the ready one: its meeting is over for this program.
+      const { ready } = this.#saidIn(lifetime);
+      if (ready !== undefined && ready !== of.call) {
+        return;
+      }
+      this.#ofCall = { link, lifetime, of };
+    } else {
+      this.#ofHuddle = { link, lifetime, of };
     }
-    this.#ofCall = { link, lifetime, call };
     if (this.#now() < this.#expectedUntil) {
       this.#expectedUntil = 0;
-      this.#open(link, call);
+      this.#open(link, of);
     }
   }
 
@@ -123,19 +140,19 @@ export class Meetings {
    * person waits for still opens its own. */
   created(link: unknown, lifetime: AbortSignal) {
     if (isMeetingLink(link) && !lifetime.aborted) {
-      this.#created = { link, lifetime, call: null };
+      this.#created = { link, lifetime, of: null };
     }
   }
 
   /** The window asks to open an address. Returns whether it was a known meeting. */
   request(address: string): boolean {
-    const known = [this.#ofCall, this.#created].find(
+    const known = [this.#ofCall, this.#ofHuddle, this.#created].find(
       (one) => one?.link === address && !one.lifetime.aborted,
     );
     if (!known) {
       return false;
     }
-    this.#open(address, known.call);
+    this.#open(address, known.of);
     return true;
   }
 }

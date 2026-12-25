@@ -2,7 +2,7 @@ import type { Meetings } from '../meetings.js';
 import type { Profile } from '../profile.js';
 import type { SignInTokens } from './bodies.js';
 import { isRecord, namespace, problem, typeOf } from './problems.js';
-import { joinPath } from './routes.js';
+import { joinedMeeting } from './routes.js';
 
 /** An answer of the server in JSON for the window, after what the main process learns from it: a
  * token, a sign-out, the link of a meeting. */
@@ -73,10 +73,10 @@ export class Answers {
       }
       return Response.json(rest, { status: 201, headers });
     }
-    const call = joinPath.exec(path)?.[1];
-    if (upstream.status === 200 && call !== undefined && isRecord(answer)) {
+    const meeting = joinedMeeting(path);
+    if (upstream.status === 200 && meeting !== null && isRecord(answer)) {
       // The window shows the link; the main process opens it (meetings.ts).
-      this.#meetings?.learned(answer.url, lifetime, call);
+      this.#meetings?.learned(answer.url, lifetime, meeting);
     }
     // What is true now, with the answers about calls: a meeting of another call is over.
     if (

@@ -35,7 +35,7 @@ import {
   type LoginItem,
 } from './login.js';
 import { MeetingWindow } from './meeting-window.js';
-import { Meetings } from './meetings.js';
+import { Meetings, type MeetingOf } from './meetings.js';
 import { Preferences } from './preferences.js';
 import { Presence } from './presence.js';
 import { Profile, type Vault } from './profile.js';
@@ -231,9 +231,9 @@ async function start() {
     openInBrowser: openExternal,
   });
   meetingWindow = ownWindow;
-  const openMeeting = (link: string, call: string | null) => {
+  const openMeeting = (link: string, of: MeetingOf | null) => {
     if (preferences.current.meetingsHere) {
-      ownWindow.open(link, call);
+      ownWindow.open(link, of);
     } else if (smoke) {
       opened.push(link);
     } else {

@@ -6,7 +6,16 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Huddles of Meety Nexus 0.6: **Start huddle** in a group or channel and **Join** in its bar open the meeting like
+  that of a call, in the browser or in the program's own window; the same huddle again comes to the front, and a
+  call that ends no longer closes it.
+
 ### Changed
+
+- The communication client of Meety Nexus 0.6 (channels, apps, notification levels, huddles) passes through the
+  program: each new route of the server is let through or, as media credentials of huddles, left out on purpose.
 
 - Signed tokens of Meety Nexus 0.6: a token that the server replaces (header `Nexus-Token`) is kept in place of the old
   one, encrypted as before, without signing out or cancelling requests on their way; the window never sees it.

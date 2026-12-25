@@ -90,11 +90,12 @@ meeting link or history.
 Meetings open in the browser of the system or, when chosen in the settings, in a window of their own.
 Never in the window of the client.
 
-- The gateway passes the server's answer to a request to join (`POST /calls/{id}/join`) or to create a
-  meeting (`POST /meetings`) on to the window, and the main process remembers the latest link of each
-  until the sign-in changes.
-- After the person has called or accepted on this device, the main process opens the meeting by
-  itself as soon as its link is known (within three minutes). Otherwise, for example after a
+- The gateway passes the server's answer to a request to join (`POST /calls/{id}/join`,
+  `POST /huddles/{id}/join`) or to create a meeting (`POST /meetings`) on to the window, and the main process
+  remembers the latest link of each until the sign-in changes.
+- After the person has called, accepted, started or joined a huddle on this device, the main process opens the
+  meeting by itself as soon as its link is known (within three minutes). For a huddle the window itself asks for
+  the link (start, then join), as there is no page of its own. Otherwise, for example after a
   restart during a call, it opens only when the person chooses "Open meeting".
 - A meeting without a call never opens by itself, only when the person presses "Open".
 - The window can ask to open an address, but only a remembered meeting link opens: HTTPS, or HTTP on
@@ -116,10 +117,10 @@ It shows a page from a server, so it shares nothing with the program (`meeting-w
   allowed, for that origin only. Everything else is refused.
 - Electron has no question for what to share, so the program asks in a small window of its own
   (`screen-picker.ts`, `picker.html`) with a bridge of two calls. On Wayland the system asks.
-- One window, because a user has one call at a time. It is chosen by the call, never by the link
-  (the links of all meetings differ only after `#`, which is never kept): the same call comes to the
-  front, another call or a meeting without a call takes its place, and it closes when the server says
-  that its call is no longer the ready one.
+- One window, one meeting at a time. It is chosen by the call or the huddle, never by the link (the links of all
+  meetings differ only after `#`, which is never kept): the same call or huddle comes to the front, another
+  meeting takes its place, and a call's closes when the server says that its call is no longer the ready one. A
+  huddle's closes when Meety's page ends: when the person leaves or the huddle ends.
 - The gateway tells the server how the meeting's page ends: `close` in this window, `closeOrReturn` in
   the browser of the system, which then goes back to the server's web client.
 - Closing it leaves the meeting, and "Leave" closes it. While the call runs, "Open meeting" brings

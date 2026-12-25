@@ -1,5 +1,5 @@
 import { BrowserWindow, session, type DesktopCapturerSource, type Session } from 'electron';
-import { isMeetingLink } from './meetings.js';
+import { isMeetingLink, sameMeeting, type MeetingOf } from './meetings.js';
 import type { ScreenPicker } from './screen-picker.js';
 
 /** What a meeting needs. Everything else is refused: location, devices on USB, notifications, … */
@@ -39,9 +39,9 @@ export class MeetingWindow {
   /** What the person has just chosen to share, for the one request that asked. */
   #chosen: DesktopCapturerSource | null = null;
   #origin: string | null = null;
-  /** The call whose meeting is open; `null` for a meeting without a call. The link is no name for
-   * it: the links of all meetings differ only in the part after `#`, which is never kept. */
-  #call: string | null = null;
+  /** Whose meeting is open; `null` for one that the user created. The link is no name for it: the links of all
+   * meetings differ only in the part after `#`, which is never kept. */
+  #of: MeetingOf | null = null;
 
   constructor({
     icon,
@@ -92,12 +92,11 @@ export class MeetingWindow {
     return this.#window;
   }
 
-  /** Opens the meeting of `call` in front. The same call again only comes to the front: a new link
-   * would be a second connection. Another call, or a meeting without a call, takes the place of the
-   * former, because a user has one call at a time. */
-  open(link: string, call: string | null) {
+  /** Opens the meeting of a call or a huddle in front. The same one again only comes to the front: a new link would
+   * be a second connection. Another one takes the place of the former: one meeting at a time. */
+  open(link: string, of: MeetingOf | null) {
     const { origin } = new URL(link);
-    if (call !== null && this.#call === call && this.show()) return;
+    if (sameMeeting(this.#of, of) && this.show()) return;
     this.#window?.destroy();
     const window = new BrowserWindow({
       width: 1100,
@@ -125,12 +124,12 @@ export class MeetingWindow {
     });
     this.#window = window;
     this.#origin = origin;
-    this.#call = call;
+    this.#of = of;
     window.on('closed', () => {
       if (this.#window === window) {
         this.#window = null;
         this.#origin = null;
-        this.#call = null;
+        this.#of = null;
       }
     });
     const contents = window.webContents;
@@ -159,9 +158,12 @@ export class MeetingWindow {
     window.loadURL(link).catch(() => undefined); // handled by `did-fail-load`
   }
 
-  /** The meeting of a call that is no longer the ready one closes. One without a call stays. */
+  /** The meeting of a call that is no longer the ready one closes. Others stay. */
   keepOnly(call: string | null) {
-    if (this.#window !== null && this.#call !== null && this.#call !== call) this.#window.destroy();
+    const of = this.#of;
+    if (this.#window !== null && of !== null && 'call' in of && of.call !== call) {
+      this.#window.destroy();
+    }
   }
 
   show() {

@@ -419,7 +419,7 @@ describe('the gateway', () => {
       new Request(`${app}/calls/${id}/join`, { method: 'POST' }),
     );
     expect(await response.json()).toEqual({ url: 'https://meet.example.com/r/abc' });
-    expect(learned).toEqual([['https://meet.example.com/r/abc', false, id]]);
+    expect(learned).toEqual([['https://meet.example.com/r/abc', false, { call: id }]]);
     // Where the meeting opens decides how its page ends.
     expect(asked).toBe('{"onLeave":"closeOrReturn"}');
 
@@ -441,6 +441,33 @@ describe('the gateway', () => {
     answer = () => json({ url: 'https://meet.example.com/r/new' }, 201);
     await joining.handle(new Request(`${app}/meetings`, { method: 'POST' }));
     expect(learned[1]).toEqual(['created', 'https://meet.example.com/r/new']);
+  });
+
+  it('tells the meetings the link of a huddle too, and says how its page ends', async () => {
+    await profile.signedIn(token);
+    const learned: unknown[] = [];
+    const joining = new Gateway(profile, fetcher, defaultLimits, {
+      learned: (link, _lifetime, of) => learned.push([link, of]),
+      created: () => undefined,
+      current: () => undefined,
+      departure: 'close',
+    });
+    let asked = '';
+    answer = ({ init }) => {
+      asked = new TextDecoder().decode(init.body as Uint8Array);
+      return json({ url: 'https://meet.example.com/r/huddle', alsoElsewhere: false });
+    };
+    await joining.handle(new Request(`${app}/huddles/${id}/join`, { method: 'POST' }));
+    expect(learned).toEqual([['https://meet.example.com/r/huddle', { huddle: id }]]);
+    expect(asked).toBe('{"onLeave":"close"}');
+
+    // Starting answers the huddle, not a link; the window joins it next.
+    answer = () => json({ id, state: 'running' }, 201);
+    const started = await joining.handle(
+      new Request(`${app}/conversations/${id}/huddle`, { method: 'POST' }),
+    );
+    expect(started.status).toBe(201);
+    expect(learned).toHaveLength(1);
   });
 
   it('relays a stream until the sign-in ends, and counts streams', async () => {

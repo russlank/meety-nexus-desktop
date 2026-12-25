@@ -14,7 +14,7 @@ import { isRecord, problem } from './gateway/problems.js';
 import { fileAnswer, relay, streamAnswer } from './gateway/relay.js';
 import {
   allowed,
-  joinPath,
+  joinedMeeting,
   kindOf,
   signIns,
   userPicture,
@@ -231,7 +231,7 @@ export class Gateway {
       if (sent instanceof Response) {
         return sent;
       }
-      if (method === 'POST' && joinPath.test(path) && this.#meetings !== null) {
+      if (method === 'POST' && joinedMeeting(path) !== null && this.#meetings !== null) {
         // Only the main process knows where the meeting opens, so it says how its page ends.
         const onLeave = this.#meetings.departure;
         sent = {
