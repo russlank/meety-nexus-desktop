@@ -225,7 +225,7 @@ describe('the gateway', () => {
     });
     answer = () => json({ type: 'urn:meety-nexus:client-too-old' }, 410);
     await named.handle(new Request(`${app}/conversations/${id}/messages`));
-    expect(header(only(), 'Nexus-Client')).toBe('desktop/0.2.0 contract=0.5');
+    expect(header(only(), 'Nexus-Client')).toBe('desktop/0.2.0 contract=0.6');
     expect(tooOld).toHaveBeenCalledOnce();
   });
 
