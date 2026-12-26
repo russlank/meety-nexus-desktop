@@ -456,9 +456,9 @@ async function meetingCheck(
     await until('its page', () => asking.isVisible());
     const choices = (await asking.webContents.executeJavaScript(`(async () => {
       const buttons = () => [...document.querySelectorAll('button')];
-      for (let i = 0; i < 100 && !document.querySelector('.picker-list')?.children.length; i++)
+      for (let i = 0; i < 100 && !document.querySelector('.screen-picker-list')?.children.length; i++)
         await new Promise((resolve) => setTimeout(resolve, 50));
-      const choices = document.querySelectorAll('.picker li button');
+      const choices = document.querySelectorAll('.screen-picker li button');
       const count = choices.length;
       const chosen = ${code};
       setTimeout(() => chosen.click(), 50);

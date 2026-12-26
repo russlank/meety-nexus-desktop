@@ -18,11 +18,11 @@
 }
 
 /* The window for choosing a screen. */
-body:has(.picker) {
+body:has(.screen-picker) {
   margin: 0;
 }
 
-.picker {
+.screen-picker {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
@@ -33,23 +33,23 @@ body:has(.picker) {
   font-family: var(--mn-font-sans);
 }
 
-.picker h1 {
+.screen-picker h1 {
   margin: 0 0 12px;
   font-size: 1.25rem;
 }
 
-.picker h2 {
+.screen-picker h2 {
   margin: 12px 0 8px;
   color: var(--mn-muted);
   font-size: 0.875rem;
 }
 
-.picker-list {
+.screen-picker-list {
   flex: 1;
   overflow-y: auto;
 }
 
-.picker ul {
+.screen-picker ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
@@ -58,7 +58,7 @@ body:has(.picker) {
   list-style: none;
 }
 
-.picker li button {
+.screen-picker li button {
   display: grid;
   gap: 8px;
   box-sizing: border-box;
@@ -73,28 +73,28 @@ body:has(.picker) {
   cursor: pointer;
 }
 
-.picker li button:hover {
+.screen-picker li button:hover {
   background: var(--mn-hover);
 }
 
-.picker li button:focus-visible {
+.screen-picker li button:focus-visible {
   outline: 2px solid var(--mn-accent);
   outline-offset: 1px;
 }
 
-.picker li img {
+.screen-picker li img {
   width: 100%;
   height: 100px;
   object-fit: contain;
 }
 
-.picker li span {
+.screen-picker li span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.picker footer {
+.screen-picker footer {
   display: flex;
   justify-content: flex-end;
   padding-top: 12px;

@@ -29,9 +29,9 @@ export function Picker({ bridge }: { bridge: PickerBridge }) {
   }, [bridge]);
 
   return (
-    <main className="picker">
+    <main className="screen-picker">
       <h1>Share your screen</h1>
-      <div className="picker-list">
+      <div className="screen-picker-list">
         {sources?.length === 0 && <EmptyState>Nothing to share was found.</EmptyState>}
         {groups.map(([kind, title]) => {
           const shown = (sources ?? []).filter((source) => source.kind === kind);

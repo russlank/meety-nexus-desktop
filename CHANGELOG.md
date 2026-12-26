@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Picking members of a group or channel looks as in the browser again: the styles of the window for choosing a screen
+  no longer apply to it (a tall search field and people as large tiles).
+
 ## [0.3.0] - 2026-12-26
 
 Made for Meety Nexus 0.6.0 and Meety 0.5.1, with the communication client of Nexus 0.6.0 and UI library 0.9.1. It
