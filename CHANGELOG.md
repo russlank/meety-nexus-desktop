@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-26
+
+Made for Meety Nexus 0.6.0 and Meety 0.5.1, as 0.3.0, with the same communication client and UI library; it fixes
+how members are picked.
+
 ### Fixed
 
 - Picking members of a group or channel looks as in the browser again: the styles of the window for choosing a screen
