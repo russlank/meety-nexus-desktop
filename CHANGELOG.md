@@ -11,6 +11,7 @@ All notable changes are listed here. The format follows
 - Huddles of Meety Nexus 0.6: **Start huddle** in a group or channel and **Join** in its bar open the meeting like
   that of a call, in the browser or in the program's own window; the same huddle again comes to the front, and a
   call that ends no longer closes it.
+- Huddle guests of Meety Nexus 0.6: **Copy guest link**, **Withdraw links** and **Remove guests** in the huddle bar.
 
 ### Changed
 

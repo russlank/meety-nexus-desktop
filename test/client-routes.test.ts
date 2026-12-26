@@ -107,6 +107,11 @@ const requests: Record<
   joinHuddle: (api) => api.joinHuddle(id),
   joinHuddleElsewhere: (api) => api.joinHuddleElsewhere(id),
   endHuddle: (api) => api.endHuddle(id),
+  createGuestLink: (api) => api.createGuestLink(id),
+  withdrawGuestLinks: (api) => api.withdrawGuestLinks(id),
+  removeGuests: (api) => api.removeGuests(id),
+  guestLink: (api) => api.guestLink('t'),
+  admitGuest: (api) => api.admitGuest('t', 'Eve'),
 };
 
 const vault: Vault = {

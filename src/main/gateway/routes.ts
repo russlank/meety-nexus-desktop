@@ -11,7 +11,7 @@ const routes: Record<string, RegExp> = {
     `^/(?:me|devices|users(?:/${uuid}/picture/[\\w-]{1,64})?|directory|settings|events|presence|sign-in|account(?:/gravatar)?|calls(?:/current|/${uuid})?|channels|conversations|${conversation}(?:/messages|/changes|/threads/${uuid}/replies|/attachments/${uuid}|/webhooks)?)$`,
   ),
   POST: new RegExp(
-    `^/(?:devices(?:/codes)?|accounts|invitations/check|sign-in/email|account/email(?:/confirmation)?|meetings|calls(?:/seen|/${uuid}/(?:ringing|accept|decline|cancel|hang-up|join|join-elsewhere))?|channels(?:/${uuid}/membership)?|conversations|${conversation}/(?:members|messages|attachments|typing|webhooks|huddle)|huddles/${uuid}/(?:join|join-elsewhere|end))$`,
+    `^/(?:devices(?:/codes)?|accounts|invitations/check|guests/(?:link|admissions)|sign-in/email|account/email(?:/confirmation)?|meetings|calls(?:/seen|/${uuid}/(?:ringing|accept|decline|cancel|hang-up|join|join-elsewhere))?|channels(?:/${uuid}/membership)?|conversations|${conversation}/(?:members|messages|attachments|typing|webhooks|huddle)|huddles/${uuid}/(?:join|join-elsewhere|end|guest-links))$`,
   ),
   PATCH: new RegExp(
     `^/(?:settings|account|devices/${uuid}|${conversation}(?:/members/${uuid}|/messages/${uuid})?)$`,
@@ -20,7 +20,7 @@ const routes: Record<string, RegExp> = {
     `^/(?:directory/${uuid}|account/picture|channels/${uuid}/archived|${conversation}/(?:messages/${uuid}/reactions|cleared|read|notifications))$`,
   ),
   DELETE: new RegExp(
-    `^/(?:devices/(?:current|${uuid})|directory/${uuid}|account/(?:email(?:/confirmation)?|picture)|calls|${conversation}(?:/members/${uuid}|/messages/${uuid}|/attachments/${uuid}|/webhooks/${uuid})?)$`,
+    `^/(?:devices/(?:current|${uuid})|directory/${uuid}|account/(?:email(?:/confirmation)?|picture)|calls|${conversation}(?:/members/${uuid}|/messages/${uuid}|/attachments/${uuid}|/webhooks/${uuid})?|huddles/${uuid}/(?:guest-links|guests))$`,
   ),
 };
 
