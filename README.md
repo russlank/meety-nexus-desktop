@@ -22,7 +22,8 @@ settings as its web client, plus what a desktop program can do. The meetings the
 </p>
 
 - **Everything of the web client**: contacts with pictures, who of them is connected, calls, history,
-  **messages** with groups, threads, reactions and files, and **new meetings** with a link for guests, now or
+  **messages** with groups, channels, threads, reactions, formatting and files, **huddles** with links for guests,
+  and **new meetings** with a link for guests, now or
   planned for later. What your server offers depends on its version and settings.
 - **Files**: pictures, sound and video play in the window or in a window of their own; downloads go to
   your downloads folder, and are never opened by the program.
@@ -36,7 +37,7 @@ settings as its web client, plus what a desktop program can do. The meetings the
 - **Start at login**, close to the tray, diagnostics to copy (without codes or links), and a notice
   when a new version is out. All optional, all off at first except the notice.
 
-Windows and Linux. Made for Meety Nexus 0.5.1 and Meety 0.5.1; it needs Meety Nexus 0.5 or later, and says so
+Windows and Linux. Made for Meety Nexus 0.6.0 and Meety 0.5.1; it needs Meety Nexus 0.5 or later, and says so
 with an older server. Before a server is chosen, the program asks it whether this
 version fits (its discovery document): a server that needs a newer version is not chosen, and the program names the
 page where the newer version is.

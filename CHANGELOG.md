@@ -6,6 +6,12 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+Made for Meety Nexus 0.6.0 and Meety 0.5.1, with the communication client of Nexus 0.6.0 and UI library 0.9.1. It
+works with a server of 0.5 or later and says when the server is older; huddles, their guests and channels need a
+server of 0.6.
+
 ### Added
 
 - Huddles of Meety Nexus 0.6: **Start huddle** in a group or channel and **Join** in its bar open the meeting like
@@ -15,9 +21,9 @@ All notable changes are listed here. The format follows
 
 ### Changed
 
-- The communication client of Meety Nexus 0.6 (channels, apps, notification levels, huddles) passes through the
-  program: each new route of the server is let through or, as media credentials of huddles, left out on purpose.
-
+- The communication client of Meety Nexus 0.6.0 and UI library 0.9.1: channels, apps, notification levels,
+  formatting in messages and huddles. Each new route of the server is let through or, as media credentials of
+  huddles, left out on purpose.
 - Signed tokens of Meety Nexus 0.6: a token that the server replaces (header `Nexus-Token`) is kept in place of the old
   one, encrypted as before, without signing out or cancelling requests on their way; the window never sees it.
 
