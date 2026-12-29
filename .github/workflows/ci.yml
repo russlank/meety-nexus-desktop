@@ -39,6 +39,17 @@ jobs:
         shell: bash
       - run: bash ci/gates.sh smoke
         shell: bash
+      # macOS: the DMGs in this job, as a second job waits too long for a macOS runner (arm64, ad hoc
+      # signed, not notarized; the package check starts the arm64 bundle). No install check yet.
+      - if: runner.os == 'macOS'
+        run: bash ci/gates.sh package
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-macos-15
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 7
 
   # The installers of each platform and architecture (unsigned), built and checked; kept for a week
   # for trying them out. Started by hand with "install": version A installed and B over it, and on
@@ -60,10 +71,6 @@ jobs:
           # Windows ARM: the package check starts the program; the setup is the same NSIS script as
           # on x64, checked there. Its silent run (x86, emulated) does not finish in useful time.
           - os: windows-11-arm
-            install: false
-          # macOS (Apple silicon): DMGs for arm64 and x64, ad-hoc signed, not notarized; the package
-          # check starts the arm64 bundle. No install check yet.
-          - os: macos-15
             install: false
     runs-on: ${{ matrix.os }}
     steps:
@@ -104,7 +111,6 @@ jobs:
             release/*.AppImage
             release/*.deb
             release/*.exe
-            release/*.dmg
           if-no-files-found: error
           retention-days: 7
 
