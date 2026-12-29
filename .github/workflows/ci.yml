@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,6 +60,10 @@ jobs:
           # Windows ARM: the package check starts the program; the setup is the same NSIS script as
           # on x64, checked there. Its silent run (x86, emulated) does not finish in useful time.
           - os: windows-11-arm
+            install: false
+          # macOS (Apple silicon): DMGs for arm64 and x64, ad-hoc signed, not notarized; the package
+          # check starts the arm64 bundle. No install check yet.
+          - os: macos-15
             install: false
     runs-on: ${{ matrix.os }}
     steps:
@@ -100,6 +104,7 @@ jobs:
             release/*.AppImage
             release/*.deb
             release/*.exe
+            release/*.dmg
           if-no-files-found: error
           retention-days: 7
 

@@ -3,6 +3,8 @@ import { paintDot } from './attention.js';
 
 const trayName = 'Meety Nexus Desktop';
 const traySide = 32;
+/** The size of the tray picture in points. */
+const traySize = () => (process.platform === 'darwin' ? 16 : traySide);
 
 /** Where the program is when its window is closed. By default closing the window quits it. With
  * the tray chosen, the window only hides, calls still ring, and the tray brings it back or quits. */
@@ -64,13 +66,15 @@ export class Presence {
 
   #trayImages() {
     if (!this.#images) {
-      const plain = nativeImage
+      const pixels = nativeImage
         .createFromPath(this.#icon)
-        .resize({ width: traySide, height: traySide });
-      const dotted = nativeImage.createFromBitmap(paintDot(plain.toBitmap(), traySide), {
-        width: traySide,
-        height: traySide,
-      });
+        .resize({ width: traySide, height: traySide })
+        .toBitmap();
+      // The menu bar of macOS is about 22 points high: there the pixels are drawn at twice the
+      // density, 16 points.
+      const size = { width: traySide, height: traySide, scaleFactor: traySide / traySize() };
+      const plain = nativeImage.createFromBitmap(pixels, size);
+      const dotted = nativeImage.createFromBitmap(paintDot(pixels, traySide), size);
       this.#images = { plain, dotted };
     }
     return this.#images;

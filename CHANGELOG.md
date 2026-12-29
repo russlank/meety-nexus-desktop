@@ -6,6 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- macOS, being tried out: DMGs for Apple silicon and Intel, signed ad hoc and not notarized, built and checked by
+  CI, not in the releases yet. Invitation links open the program, a click on the Dock icon brings the window back,
+  the menu bar has the program's menus (copy and paste among them), the tray picture fits the menu bar, and macOS
+  asks before a meeting uses the camera or the microphone.
+
 ## [0.4.1] - 2026-12-29
 
 Made for Meety Nexus 0.7.1 and Meety 0.7.0, with communication client 0.7.1 and UI library 0.14.2. It needs Meety
