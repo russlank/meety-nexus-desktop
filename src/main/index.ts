@@ -5,6 +5,7 @@ import {
   app,
   BrowserWindow,
   ipcMain,
+  Menu,
   nativeImage,
   Notification,
   powerMonitor,
@@ -111,7 +112,7 @@ function loginItem(): LoginItem {
     return unsupported;
   }
   if (process.platform === 'win32' || process.platform === 'darwin') {
-    return systemLoginItem(app); // macOS: no packages and no checks yet
+    return systemLoginItem(app);
   }
   if (process.platform === 'linux') {
     // The AppImage by its own path (the program inside lives only while it runs); a package by
@@ -126,15 +127,35 @@ function loginItem(): LoginItem {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', (_event, argv) => {
-    const found = invitationIn(argv);
-    if (found && window && listening) window.webContents.send(channels.invitation, found);
-    else if (found) invitation = found;
-    showWindow();
+  app.on('second-instance', (_event, argv) => offerInvitation(invitationIn(argv)));
+  // macOS hands links of the program over by this event, also the one that started it, and never
+  // in the arguments.
+  app.on('open-url', (event, address) => {
+    event.preventDefault();
+    offerInvitation(readInvitationLink(address));
+  });
+  // macOS: a click on the Dock icon while the window is hidden.
+  app.on('activate', () => {
+    if (window) showWindow();
   });
   if (app.isPackaged) app.setAsDefaultProtocolClient(invitationScheme);
   app.on('window-all-closed', () => app.quit());
   void app.whenReady().then(start);
+}
+
+/** An invitation of a link to the window, or kept until it listens; the window comes forward. */
+function offerInvitation(found: string | null) {
+  if (found && window && listening) window.webContents.send(channels.invitation, found);
+  else if (found) invitation = found;
+  showWindow();
+}
+
+/** macOS shows a menu bar for every program: its own menu, editing (copy and paste work by its
+ * shortcuts only through it) and the window menu; nothing to reload or inspect the pages. */
+function macMenu() {
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]),
+  );
 }
 
 function showWindow() {
@@ -149,6 +170,7 @@ function showWindow() {
 }
 
 async function start() {
+  if (process.platform === 'darwin') macMenu();
   const profile = new Profile(join(app.getPath('userData'), 'profile.json'), vault);
   const problem = await profile.load();
   if (problem) {

@@ -67,6 +67,11 @@ ESLint enforces the column "May use".
   badge on the Dock on macOS, the count with `setBadgeCount` on Linux where the desktop shows badges, and a second
   tray picture with the dot painted into it everywhere, with the counts in its tooltip.
 - A second start brings the running program to the front.
+- macOS: invitation links arrive by `open-url`, also the one that started the program; a click on the Dock icon
+  shows the window; the menu bar has the program's own menu, editing and the window menu, nothing to reload or
+  inspect pages. The tray picture has twice the density there (16 points). The bundle is signed ad hoc (Apple
+  silicon starts nothing unsigned), without hardened runtime, and its `Info.plist` names why the camera and the
+  microphone are used; the package check verifies both.
 - "Start at login" is off by default.
   - Where it works: Windows (login items of the system); Linux, AppImage or `.deb` (an entry in the
     XDG autostart folder with the path of the AppImage or of the installed program).

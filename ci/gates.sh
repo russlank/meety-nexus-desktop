@@ -77,15 +77,23 @@ smoke() {
   graphical scripts/smoke.mjs
 }
 
-# The installer of this platform (Linux: AppImage, Windows: NSIS), then a check of what it holds.
+# The installer of this platform (Linux: AppImage, Windows: NSIS, macOS: DMG for arm64 and x64),
+# then a check of what it holds.
 package() {
   [ -d node_modules ] || npm ci --no-audit --no-fund
   step "package"
   npm run --silent package
   step "package check"
-  # linux-unpacked, linux-arm64-unpacked, win-unpacked, win-arm64-unpacked
+  # linux-unpacked, linux-arm64-unpacked, win-unpacked, win-arm64-unpacked; on macOS the bundle
+  # of this machine: mac-arm64 or mac (x64); the other one is built but cannot be started here.
   local unpacked
-  unpacked="$(ls -d release/*-unpacked | head -n 1)"
+  if [ "$(uname -s)" = Darwin ]; then
+    local folder=mac
+    [ "$(uname -m)" = arm64 ] && folder=mac-arm64
+    unpacked="$(ls -d "release/$folder"/*.app | head -n 1)"
+  else
+    unpacked="$(ls -d release/*-unpacked | head -n 1)"
+  fi
   if [ "$(uname -s)" = Linux ] && [ -z "${CI:-}" ]; then
     graphical_container scripts/check-package.mjs "$unpacked"
   else

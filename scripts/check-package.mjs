@@ -3,12 +3,12 @@
 // with an empty profile and without an error in its main process, started from a copy outside the
 // checkout. The smoke mode is off in packaged builds, so this start is a real one.
 //
-// Usage: node scripts/check-package.mjs release/linux-unpacked | release/win-unpacked
+// Usage: node scripts/check-package.mjs release/linux-unpacked | release/win-unpacked | release/mac-arm64/<name>.app
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { builtinModules } from 'node:module';
-import { tmpdir } from 'node:os';
-import { basename, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { basename, join, relative } from 'node:path';
 import { extractFile, listPackage } from '@electron/asar';
 import { FuseState, FuseV1Options, getCurrentFuseWire } from '@electron/fuses';
 
@@ -18,8 +18,15 @@ if (!folder || !existsSync(folder)) {
   process.exit(2);
 }
 const windows = process.platform === 'win32';
-const executable = join(folder, windows ? 'meety-nexus-desktop.exe' : 'meety-nexus-desktop');
-const archive = join(folder, 'resources', 'app.asar');
+const mac = process.platform === 'darwin';
+// macOS: an app bundle, its program in Contents/MacOS, its archive in Contents/Resources.
+const macProgram = mac ? readdirSync(join(folder, 'Contents', 'MacOS'))[0] : '';
+const executable = mac
+  ? join(folder, 'Contents', 'MacOS', macProgram)
+  : join(folder, windows ? 'meety-nexus-desktop.exe' : 'meety-nexus-desktop');
+const archive = mac
+  ? join(folder, 'Contents', 'Resources', 'app.asar')
+  : join(folder, 'resources', 'app.asar');
 const expected = JSON.parse(readFileSync('package.json', 'utf8'));
 const problems = [];
 const fail = (problem) => problems.push(problem);
@@ -103,6 +110,19 @@ for (const entry of entries.filter(
   if (found) fail(`${entry} contains "${found[0]}"`);
 }
 
+// macOS: Apple silicon starts no program without a signature, here an ad-hoc one; and without the
+// texts for the camera and the microphone the system ends the program when a meeting asks for them.
+if (mac) {
+  const verified = spawnSync('codesign', ['--verify', '--deep', '--strict', folder], {
+    encoding: 'utf8',
+  });
+  if (verified.status !== 0) fail(`the signature of the bundle: ${verified.stderr.trim()}`);
+  const info = readFileSync(join(folder, 'Contents', 'Info.plist'), 'utf8');
+  for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription']) {
+    if (!info.includes(`<key>${key}</key>`)) fail(`Info.plist has no ${key}`);
+  }
+}
+
 // Fuses: no Node through the program, only its own archive, checked where Electron supports it.
 const wanted = {
   [FuseV1Options.RunAsNode]: false,
@@ -113,7 +133,8 @@ const wanted = {
   [FuseV1Options.OnlyLoadAppFromAsar]: true,
   [FuseV1Options.GrantFileProtocolExtraPrivileges]: false,
 };
-const wire = await getCurrentFuseWire(executable);
+// macOS: the fuses are in the framework of the bundle, which the library finds from the bundle.
+const wire = await getCurrentFuseWire(mac ? folder : executable);
 for (const [option, on] of Object.entries(wanted)) {
   if (wire[option] !== (on ? FuseState.ENABLE : FuseState.DISABLE)) {
     fail(`fuse ${FuseV1Options[option]} is not ${on ? 'on' : 'off'}`);
@@ -121,21 +142,27 @@ for (const [option, on] of Object.entries(wanted)) {
 }
 
 // Start: an empty profile, then it must still run after some seconds. Linux: a profile folder of
-// its own. Windows: Electron asks the system for the profile folder and ignores APPDATA, so the
-// real one of this user is used; it must not exist yet (CI machines), and it is removed again.
-const profile = windows ? undefined : mkdtempSync(join(tmpdir(), 'nexus-desktop-package-'));
+// its own. Windows and macOS: Electron asks the system for the profile folder and ignores APPDATA
+// and XDG_CONFIG_HOME, so the real one of this user is used; it must not exist yet (CI machines),
+// and it is removed again.
+const own = windows || mac;
+const profile = own ? undefined : mkdtempSync(join(tmpdir(), 'nexus-desktop-package-'));
 const userData = windows
   ? join(process.env.APPDATA ?? '', expected.productName)
-  : join(profile, expected.productName);
-if (windows && existsSync(userData)) {
+  : mac
+    ? join(homedir(), 'Library', 'Application Support', expected.productName)
+    : join(profile, expected.productName);
+if (own && existsSync(userData)) {
   fail(`a profile exists already at ${userData}; the start needs a computer without one`);
 } else {
-  const env = windows ? process.env : { ...process.env, XDG_CONFIG_HOME: profile };
+  const env = own ? process.env : { ...process.env, XDG_CONFIG_HOME: profile };
   // A copy outside the checkout: inside it, Node would find a package that the archive lacks in the
   // checkout's node_modules, and a program that cannot start would pass.
   const copy = mkdtempSync(join(tmpdir(), 'nexus-desktop-copy-'));
-  cpSync(folder, copy, { recursive: true, verbatimSymlinks: true });
-  const started = spawn(join(copy, basename(executable)), [], {
+  // macOS: the bundle itself is copied, with its symbolic links as they are.
+  const copied = mac ? join(copy, basename(folder)) : copy;
+  cpSync(folder, copied, { recursive: true, verbatimSymlinks: true });
+  const started = spawn(join(copied, relative(folder, executable)), [], {
     env,
     stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -159,7 +186,7 @@ if (windows && existsSync(userData)) {
     else started.kill();
     await new Promise((resolve) => setTimeout(resolve, 2_000));
   }
-  for (const left of [windows ? userData : profile, copy]) {
+  for (const left of [own ? userData : profile, copy]) {
     rmSync(left, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   }
 }

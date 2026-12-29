@@ -6,9 +6,12 @@ vi.mock('electron', () => ({
   Menu: { buildFromTemplate: () => ({}) },
   nativeImage: {
     createFromPath: () => ({
-      resize: () => ({ name: 'plain', toBitmap: () => Buffer.alloc(32 * 32 * 4) }),
+      resize: () => ({ toBitmap: () => Buffer.alloc(32 * 32 * 4) }),
     }),
-    createFromBitmap: () => ({ name: 'dotted' }),
+    // The icon is blank here: a picture with a painted pixel is the one with the dot.
+    createFromBitmap: (pixels: Buffer) => ({
+      name: pixels.some((byte) => byte > 0) ? 'dotted' : 'plain',
+    }),
   },
   Tray: class {
     state = { image: null as unknown, tip: '' };
