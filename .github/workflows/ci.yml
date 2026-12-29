@@ -41,8 +41,12 @@ jobs:
         shell: bash
       # macOS: the DMGs in this job, as a second job waits too long for a macOS runner (arm64, ad hoc
       # signed, not notarized; the package check starts the arm64 bundle). No install check yet.
+      # electron-builder skips signing in a pull request (it guards certificates from forks); the
+      # signature here is ad hoc, without a certificate or secret, and Apple silicon needs it.
       - if: runner.os == 'macOS'
         run: bash ci/gates.sh package
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
       - if: runner.os == 'macOS'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
